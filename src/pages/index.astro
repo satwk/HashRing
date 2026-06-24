@@ -1,11 +1,961 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
 <Layout>
-	<Welcome />
+	<div class="min-h-screen flex flex-col bg-black text-white font-sans selection:bg-neutral-800 selection:text-white">
+		
+		<!-- Sticky Top Header -->
+		<header class="sticky top-0 z-40 w-full border-b border-neutral-900 bg-black/80 backdrop-blur-md px-6 py-4 flex items-center justify-between">
+			<div class="flex items-center gap-3">
+				<!-- Brand Mark: stark geometry -->
+				<div class="w-5 h-5 bg-white rotate-45 flex-shrink-0"></div>
+				<h1 class="text-sm font-semibold tracking-tight uppercase">Consistent Hashing Ring Dashboard.</h1>
+			</div>
+			
+			<div class="flex items-center gap-4">
+				<div class="flex items-center gap-2">
+					<span class="relative flex h-2 w-2">
+						<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+						<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+					</span>
+					<span class="font-mono text-[10px] text-neutral-400 uppercase tracking-widest">Simulator Online</span>
+				</div>
+			</div>
+		</header>
+
+		<!-- Main content area -->
+		<main class="flex-1 max-w-[1450px] w-full mx-auto p-6 flex flex-col gap-6">
+			
+			<!-- Dashboard Grid Layout -->
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+				
+				<!-- Left Column: Metrics & Controls (5 Cols) -->
+				<section class="lg:col-span-5 flex flex-col gap-6">
+					
+					<!-- Panel 1: Topology Controls -->
+					<div class="glow-card p-5">
+						<div class="flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
+							<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">Topology Controls</h2>
+							<span class="text-[10px] font-mono text-neutral-600">S * V Nodes</span>
+						</div>
+						
+						<!-- Add Server Form -->
+						<form id="add-server-form" class="space-y-4 mb-5 pb-5 border-b border-neutral-900">
+							<div class="grid grid-cols-2 gap-3">
+								<div>
+									<label for="server-name-input" class="block text-[10px] font-mono uppercase text-neutral-500 mb-1">Server ID</label>
+									<input 
+										type="text" 
+										id="server-name-input" 
+										placeholder="e.g. Server_F" 
+										required 
+										class="w-full bg-neutral-950 border border-neutral-900 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-neutral-700 placeholder:text-neutral-700"
+									/>
+								</div>
+								<div>
+									<label for="server-vnodes-input" class="block text-[10px] font-mono uppercase text-neutral-500 mb-1">Virtual Nodes (V)</label>
+									<input 
+										type="number" 
+										id="server-vnodes-input" 
+										value="150" 
+										min="5" 
+										max="500" 
+										required 
+										class="w-full bg-neutral-950 border border-neutral-900 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-neutral-700"
+									/>
+								</div>
+							</div>
+							<button 
+								type="submit" 
+								class="w-full bg-white text-black hover:bg-neutral-200 transition-colors font-semibold text-xs py-2 px-4 rounded font-mono uppercase"
+							>
+								Add Server
+							</button>
+						</form>
+
+						<!-- Remove Server Form -->
+						<form id="remove-server-form" class="space-y-4">
+							<div>
+								<label for="remove-server-select" class="block text-[10px] font-mono uppercase text-neutral-500 mb-1">Select Server to Remove</label>
+								<select 
+									id="remove-server-select" 
+									required 
+									class="w-full bg-neutral-950 border border-neutral-900 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-neutral-700"
+								>
+									<option value="" disabled selected>Select a server...</option>
+								</select>
+							</div>
+							<button 
+								type="submit" 
+								class="w-full border border-red-950 hover:bg-red-950/20 text-red-500 transition-colors font-semibold text-xs py-2 px-4 rounded font-mono uppercase"
+							>
+								Remove Server
+							</button>
+						</form>
+					</div>
+
+					<!-- Panel 2: Simulator Actions -->
+					<div class="glow-card p-5">
+						<div class="flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
+							<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">Request Simulator</h2>
+							<span class="text-[10px] font-mono text-neutral-600">Simulate Keys</span>
+						</div>
+						
+						<!-- Route Single Key Form -->
+						<form id="route-key-form" class="space-y-4 mb-4 pb-4 border-b border-neutral-900">
+							<div>
+								<label for="route-key-input" class="block text-[10px] font-mono uppercase text-neutral-500 mb-1">Route Custom Key</label>
+								<div class="flex gap-2">
+									<input 
+										type="text" 
+										id="route-key-input" 
+										placeholder="e.g. user_session_99" 
+										required 
+										class="flex-1 bg-neutral-950 border border-neutral-900 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-neutral-700 placeholder:text-neutral-700"
+									/>
+									<button 
+										type="submit" 
+										class="bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white font-mono text-xs px-4 rounded uppercase transition-colors"
+									>
+										Route
+									</button>
+								</div>
+							</div>
+						</form>
+
+						<!-- Batch Simulation Buttons -->
+						<div class="grid grid-cols-2 gap-3">
+							<button 
+								id="btn-simulate-10k" 
+								class="border border-neutral-900 hover:border-neutral-800 bg-neutral-950 hover:bg-neutral-900 text-neutral-300 font-semibold text-xs py-2.5 px-3 rounded font-mono uppercase transition-colors"
+							>
+								Route 10,000 Keys
+							</button>
+							<button 
+								id="btn-run-crash-sim" 
+								class="bg-emerald-950/20 hover:bg-emerald-950/40 text-emerald-400 border border-emerald-900/50 hover:border-emerald-800 font-semibold text-xs py-2.5 px-3 rounded font-mono uppercase transition-colors"
+							>
+								Crash Simulation
+							</button>
+						</div>
+					</div>
+
+					<!-- Panel 3: Live Statistics & Server Table -->
+					<div class="glow-card p-5">
+						<div class="flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
+							<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">System Metrics & Load</h2>
+							<span class="text-[10px] font-mono text-neutral-600">Distribution Summary</span>
+						</div>
+						
+						<!-- System statistics highlights -->
+						<div class="grid grid-cols-3 gap-2 mb-5">
+							<div class="bg-neutral-950 border border-neutral-900 p-3 rounded">
+								<span class="block text-[8px] font-mono uppercase text-neutral-500">Servers</span>
+								<span id="metric-servers" class="text-lg font-mono font-semibold text-white">5</span>
+							</div>
+							<div class="bg-neutral-950 border border-neutral-900 p-3 rounded">
+								<span class="block text-[8px] font-mono uppercase text-neutral-500">Total V-Nodes</span>
+								<span id="metric-vnodes" class="text-lg font-mono font-semibold text-white">750</span>
+							</div>
+							<div class="bg-neutral-950 border border-neutral-900 p-3 rounded">
+								<span class="block text-[8px] font-mono uppercase text-neutral-500">Load StdDev (σ)</span>
+								<span id="metric-stddev" class="text-lg font-mono font-semibold text-neutral-400">-</span>
+							</div>
+						</div>
+
+						<!-- Server Load Distribution Table -->
+						<div class="overflow-x-auto">
+							<table class="w-full text-left font-mono text-xs">
+								<thead>
+									<tr class="border-b border-neutral-900 text-neutral-500">
+										<th class="pb-2 font-medium">Server</th>
+										<th class="pb-2 text-right font-medium">V-Nodes</th>
+										<th class="pb-2 text-right font-medium">Keys</th>
+										<th class="pb-2 text-right font-medium">Load %</th>
+									</tr>
+								</thead>
+								<tbody id="server-table-body" class="divide-y divide-neutral-900">
+									<!-- Dynamic Rows -->
+								</tbody>
+							</table>
+						</div>
+					</div>
+
+				</section>
+				
+				<!-- Right Column: Visualizer & Logs (7 Cols) -->
+				<section class="lg:col-span-7 flex flex-col gap-6">
+					
+					<!-- Circular Hash Space Ring Panel -->
+					<div class="glow-card p-5 flex flex-col items-center">
+						<div class="w-full flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
+							<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">Hash Space Topology (0x00000000 - 0xFFFFFFFF)</h2>
+							<span id="ring-info-nodes" class="text-[10px] font-mono text-neutral-600">0 virtual nodes</span>
+						</div>
+						
+						<!-- SVG Ring Visualizer -->
+						<div class="relative w-full max-w-[480px] aspect-square flex items-center justify-center py-2 bg-neutral-950/30 rounded border border-neutral-900/50">
+							<svg id="hash-ring-svg" viewBox="0 0 500 500" class="w-full h-full max-w-[450px]">
+								<!-- Definitions for gradients or filters -->
+								<defs>
+									<radialGradient id="ring-glow" cx="50%" cy="50%" r="50%">
+										<stop offset="0%" stop-color="#ffffff" stop-opacity="0.05" />
+										<stop offset="100%" stop-color="#000000" stop-opacity="0" />
+									</radialGradient>
+								</defs>
+
+								<!-- Ring glow background -->
+								<circle cx="250" cy="250" r="180" fill="url(#ring-glow)" />
+
+								<!-- Clockwise direction helper arrow -->
+								<path d="M 250 45 A 205 205 0 0 1 370 100" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="3,3" />
+								<polygon points="368,95 376,102 365,104" fill="#333333" />
+								<text x="310" y="85" fill="#333333" font-size="8" font-family="var(--font-mono)" text-anchor="middle" font-weight="bold">CLOCKWISE ROUTING</text>
+
+								<!-- Outer Hash ring boundary -->
+								<circle cx="250" cy="250" r="180" fill="none" stroke="#171717" stroke-width="2" />
+								
+								<!-- Concentric inner server ring -->
+								<circle cx="250" cy="250" r="85" fill="none" stroke="#171717" stroke-dasharray="2,4" stroke-width="1" />
+
+								<!-- Dynamic groups -->
+								<g id="svg-dynamic-elements">
+									<!-- Populated by JavaScript -->
+								</g>
+
+								<!-- Static UI Text Indicators inside ring -->
+								<text x="250" y="240" fill="#333" font-size="9" font-family="var(--font-mono)" text-anchor="middle">HASH SPACE</text>
+								<text x="250" y="255" fill="#555" font-size="11" font-family="var(--font-mono)" text-anchor="middle" font-weight="bold">32-bit Ring</text>
+								<text x="250" y="270" fill="#333" font-size="9" font-family="var(--font-mono)" text-anchor="middle">0 - 4,294,967,295</text>
+							</svg>
+
+							<!-- Custom HTML tooltip placed above SVG elements -->
+							<div id="svg-tooltip" class="absolute hidden bg-neutral-900/95 border border-neutral-800 text-white text-[10px] font-mono p-2 rounded shadow-2xl pointer-events-none z-50"></div>
+						</div>
+					</div>
+
+					<!-- Bottom Panel: Console Log Emulator -->
+					<div class="glow-card p-5">
+						<div class="w-full flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
+							<div class="flex items-center gap-2">
+								<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">System Log Emulator</h2>
+								<div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+							</div>
+							<button 
+								id="btn-clear-logs" 
+								class="text-[10px] font-mono text-neutral-600 hover:text-neutral-400 uppercase tracking-wider transition-colors cursor-pointer"
+							>
+								Clear Output
+							</button>
+						</div>
+						
+						<!-- Log list viewport -->
+						<div 
+							id="terminal-logs" 
+							class="w-full bg-black border border-neutral-900/50 rounded p-3 font-mono text-[11px] h-[220px] overflow-y-auto terminal-scroll text-neutral-300 space-y-1"
+						>
+							<!-- Filled dynamically -->
+						</div>
+					</div>
+
+				</section>
+				
+			</div>
+		</main>
+
+		<!-- Statistical Proof Engine (Crash Simulation Results Dialog) -->
+		<div id="crash-sim-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm transition-all duration-300">
+			<div class="glow-card w-full max-w-2xl bg-neutral-950 p-6 flex flex-col gap-6 relative shadow-2xl">
+				
+				<!-- Modal Title -->
+				<div class="flex items-center justify-between border-b border-neutral-900 pb-4">
+					<div class="flex items-center gap-3">
+						<div class="w-4 h-4 bg-emerald-400 rotate-45"></div>
+						<h3 class="text-sm font-semibold tracking-tight uppercase">Statistical Proof Engine Results</h3>
+					</div>
+					<button 
+						id="btn-close-modal" 
+						class="text-neutral-500 hover:text-white transition-colors font-mono text-xs cursor-pointer"
+					>
+						[CLOSE]
+					</button>
+				</div>
+
+				<!-- Simulation Stats and Explainer -->
+				<div class="space-y-4">
+					<p class="text-xs text-neutral-400 leading-relaxed">
+						We simulated routing <strong class="text-white font-mono">100,000 requests</strong> across a cluster of 5 servers. Then, we simulated a nodes crash event by completely removing <strong class="text-rose-400 font-mono">Server_C</strong> from the ring and re-routing the exact same 100,000 keys.
+					</p>
+
+					<!-- Stat Cards Grid -->
+					<div class="grid grid-cols-2 gap-4">
+						<!-- Consistent Hashing Block -->
+						<div class="bg-emerald-950/10 border border-emerald-900/40 rounded p-4 flex flex-col gap-2">
+							<span class="text-[9px] font-mono uppercase text-emerald-500 tracking-wider">Consistent Hashing Ring</span>
+							<div>
+								<span id="sim-ring-reassigned" class="text-2xl font-mono font-bold text-white">-</span>
+								<span class="text-xs text-neutral-400 font-mono"> keys reassigned</span>
+							</div>
+							<p class="text-[10px] text-emerald-600/80 leading-snug">
+								Only the keys previously mapped to the crashed Server_C were impacted. All other keys remained routed to their existing servers.
+							</p>
+						</div>
+
+						<!-- Naive Modulo Hashing Block -->
+						<div class="bg-rose-950/10 border border-rose-900/40 rounded p-4 flex flex-col gap-2">
+							<span class="text-[9px] font-mono uppercase text-rose-500 tracking-wider">Naive Modulo Hashing (hash % N)</span>
+							<div>
+								<span id="sim-naive-reassigned" class="text-2xl font-mono font-bold text-white">-</span>
+								<span class="text-xs text-neutral-400 font-mono"> keys reassigned</span>
+							</div>
+							<p class="text-[10px] text-rose-600/80 leading-snug">
+								Due to the change in the modulus divisor (N going from 5 to 4), almost the entire key space mapped to completely different servers, triggering a severe cache storm.
+							</p>
+						</div>
+					</div>
+
+					<!-- Visual Alert Banner -->
+					<div class="bg-amber-950/10 border border-amber-900/50 rounded p-4 flex items-start gap-3">
+						<span class="text-xl">⚠️</span>
+						<div class="space-y-1">
+							<span class="block text-[10px] font-bold font-mono text-amber-500 uppercase">Cache Protection Alert</span>
+							<p id="sim-alert-message" class="text-[11px] text-neutral-300 leading-normal font-mono">
+								Total keys reassigned: - (approx 20%). Naive modulo hashing would have reassigned approx 80%.
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<!-- Modal Action -->
+				<div class="flex justify-end pt-2 border-t border-neutral-900">
+					<button 
+						id="btn-close-modal-bottom" 
+						class="bg-white text-black hover:bg-neutral-200 transition-colors font-mono font-bold text-xs py-2 px-5 rounded uppercase cursor-pointer"
+					>
+						Close Report
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Subtle Footer -->
+		<footer class="mt-auto border-t border-neutral-900 py-6 px-6 flex items-center justify-between text-neutral-600 text-[10px] font-mono">
+			<span>ANTIGRAVITY LOAD BALANCER LABS</span>
+			<span>O(log N) ROUTING COMPLETED</span>
+		</footer>
+
+	</div>
 </Layout>
+
+<script>
+	import { ConsistentHashRing } from '../lib/ConsistentHashRing';
+
+	// Client-side state
+	const ring = new ConsistentHashRing();
+	const SERVER_COLORS: Record<string, string> = {
+		'Server_A': '#00dfd8', // Teal
+		'Server_B': '#7928ca', // Violet
+		'Server_C': '#eb367f', // Pink/Magenta
+		'Server_D': '#f9cb28', // Amber
+		'Server_E': '#007cf0', // Blue
+	};
+
+	const COLOR_PALETTE = ['#00dfd8', '#7928ca', '#eb367f', '#f9cb28', '#007cf0', '#29bc9b', '#7c3aed', '#10b981', '#f59e0b', '#3b82f6'];
+
+	// Keep track of routed keys to render them in the SVG
+	interface RoutedKeyRender {
+		key: string;
+		hash: number;
+		serverId: string;
+		nodeName: string;
+		index: number;
+		timestamp: number;
+	}
+	let routedKeys: RoutedKeyRender[] = [];
+	
+	// Track overall key distribution from the last simulation
+	let keyDistribution: Record<string, number> = {};
+	let totalKeysSimulated = 0;
+
+	// Deterministic HSL generation for servers not in our primary SERVER_COLORS
+	function getServerColor(serverId: string): string {
+		if (SERVER_COLORS[serverId]) {
+			return SERVER_COLORS[serverId];
+		}
+		// Hash the ID to get a deterministic hue index
+		let hashSum = 0;
+		for (let i = 0; i < serverId.length; i++) {
+			hashSum += serverId.charCodeAt(i);
+		}
+		const colorIndex = hashSum % COLOR_PALETTE.length;
+		return COLOR_PALETTE[colorIndex];
+	}
+
+	// Logging helper
+	function logEvent(type: 'SYSTEM' | 'ROUTING' | 'SIMULATION', message: string) {
+		const consoleEl = document.getElementById('terminal-logs');
+		if (!consoleEl) return;
+
+		const time = new Date().toLocaleTimeString();
+		
+		let badgeClass = 'text-sky-400';
+		if (type === 'SYSTEM') {
+			badgeClass = 'text-emerald-400';
+		} else if (type === 'SIMULATION') {
+			badgeClass = 'text-amber-400';
+		}
+
+		const logLine = document.createElement('div');
+		logLine.className = 'py-0.5 flex items-start gap-2 border-b border-neutral-950 font-mono text-[11px] leading-snug';
+		logLine.innerHTML = `
+			<span class="text-neutral-700 select-none">[${time}]</span>
+			<span class="${badgeClass} font-semibold select-none flex-shrink-0">[${type}]</span>
+			<span class="text-neutral-300 break-all">${message}</span>
+		`;
+
+		consoleEl.appendChild(logLine);
+		consoleEl.scrollTop = consoleEl.scrollHeight;
+	}
+
+	// Calculate Standard Deviation of distribution
+	function calculateMetrics() {
+		const activeServers = Array.from(ring.servers);
+		const numServers = activeServers.length;
+
+		document.getElementById('metric-servers')!.textContent = numServers.toString();
+		document.getElementById('metric-vnodes')!.textContent = ring.ring.length.toString();
+		document.getElementById('ring-info-nodes')!.textContent = `${ring.ring.length} virtual nodes active`;
+
+		if (numServers === 0 || totalKeysSimulated === 0) {
+			document.getElementById('metric-stddev')!.textContent = '-';
+			return;
+		}
+
+		// Collect counts
+		const counts = activeServers.map(s => keyDistribution[s] || 0);
+		
+		// Mean
+		const mean = totalKeysSimulated / numServers;
+		
+		// Variance
+		const sumSqDiffs = counts.reduce((acc, c) => acc + Math.pow(c - mean, 2), 0);
+		const variance = sumSqDiffs / numServers;
+		const stdDev = Math.sqrt(variance);
+
+		// Coefficient of variation CV = stdDev / mean
+		const cv = (stdDev / mean) * 100;
+
+		document.getElementById('metric-stddev')!.textContent = `${stdDev.toFixed(1)} (CV: ${cv.toFixed(1)}%)`;
+	}
+
+	// Update dropdown lists and DOM inputs
+	function updateUIState() {
+		const activeServers = Array.from(ring.servers);
+		
+		// Populate remove server select
+		const select = document.getElementById('remove-server-select') as HTMLSelectElement;
+		if (select) {
+			select.innerHTML = '<option value="" disabled selected>Select a server...</option>';
+			activeServers.forEach(s => {
+				const opt = document.createElement('option');
+				opt.value = s;
+				opt.textContent = `${s} (${ring.virtualNodesCount.get(s)} v-nodes)`;
+				select.appendChild(opt);
+			});
+		}
+
+		// Update metrics
+		calculateMetrics();
+		
+		// Render SVG Ring
+		renderRing();
+		
+		// Render Table
+		renderTable();
+	}
+
+	// Render table representation
+	function renderTable() {
+		const tbody = document.getElementById('server-table-body');
+		if (!tbody) return;
+
+		tbody.innerHTML = '';
+		const activeServers = Array.from(ring.servers);
+
+		if (activeServers.length === 0) {
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="4" class="py-4 text-center text-neutral-600 italic">No servers in the ring topology.</td>
+				</tr>
+			`;
+			return;
+		}
+
+		activeServers.forEach(serverId => {
+			const vnodes = ring.virtualNodesCount.get(serverId) || 0;
+			const keysCount = keyDistribution[serverId] || 0;
+			const percentage = totalKeysSimulated > 0 ? ((keysCount / totalKeysSimulated) * 100).toFixed(1) : '0.0';
+			const color = getServerColor(serverId);
+
+			const tr = document.createElement('tr');
+			tr.className = 'hover:bg-neutral-950 border-b border-neutral-900';
+			tr.innerHTML = `
+				<td class="py-2.5 flex items-center gap-2">
+					<span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${color}"></span>
+					<span class="text-white font-semibold">${serverId}</span>
+				</td>
+				<td class="py-2.5 text-right text-neutral-400 font-mono">${vnodes}</td>
+				<td class="py-2.5 text-right text-neutral-400 font-mono">${keysCount.toLocaleString()}</td>
+				<td class="py-2.5 text-right text-white font-mono font-semibold">${percentage}%</td>
+			`;
+			tbody.appendChild(tr);
+		});
+	}
+
+	// Render SVG Visualization
+	function renderRing() {
+		const svg = document.getElementById('hash-ring-svg');
+		const dynamicGroup = document.getElementById('svg-dynamic-elements');
+		if (!svg || !dynamicGroup) return;
+
+		// Clear dynamic rendering
+		dynamicGroup.innerHTML = '';
+
+		const activeServers = Array.from(ring.servers);
+		const nodes = ring.ring;
+		const cx = 250;
+		const cy = 250;
+		const outerRadius = 180;
+		const innerRadius = 85;
+
+		// 1. Render all Virtual Nodes along the ring
+		nodes.forEach(node => {
+			// Map 32-bit hash space [0, 2^32 - 1] to angle [0, 2pi], shift by -pi/2 so 0 is at the top
+			const angle = (node.hash / 4294967295) * 2 * Math.PI - Math.PI / 2;
+			const x = cx + outerRadius * Math.cos(angle);
+			const y = cy + outerRadius * Math.sin(angle);
+			const color = getServerColor(node.serverId);
+
+			const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+			circle.setAttribute('cx', x.toString());
+			circle.setAttribute('cy', y.toString());
+			circle.setAttribute('r', '2.5');
+			circle.setAttribute('fill', color);
+			circle.setAttribute('opacity', '0.65');
+			circle.setAttribute('class', 'cursor-crosshair transition-all hover:scale-150');
+			
+			// Tooltip listeners
+			circle.addEventListener('mouseenter', (e) => {
+				const tooltip = document.getElementById('svg-tooltip');
+				if (tooltip) {
+					tooltip.classList.remove('hidden');
+					tooltip.innerHTML = `
+						<div class="font-bold text-white">${node.nodeName}</div>
+						<div class="text-neutral-400 mt-1">Hash: ${node.hash}</div>
+						<div class="text-neutral-400">HEX: 0x${node.hash.toString(16).toUpperCase()}</div>
+					`;
+					// Position absolute coordinates
+					const rect = svg.getBoundingClientRect();
+					const clientX = e.clientX - rect.left + 15;
+					const clientY = e.clientY - rect.top + 15;
+					tooltip.style.left = `${clientX}px`;
+					tooltip.style.top = `${clientY}px`;
+				}
+			});
+
+			circle.addEventListener('mouseleave', () => {
+				const tooltip = document.getElementById('svg-tooltip');
+				if (tooltip) tooltip.classList.add('hidden');
+			});
+
+			dynamicGroup.appendChild(circle);
+		});
+
+		// 2. Render Physical Servers as core hubs
+		activeServers.forEach((serverId, idx) => {
+			const angle = (idx / activeServers.length) * 2 * Math.PI - Math.PI / 2;
+			const x = cx + innerRadius * Math.cos(angle);
+			const y = cy + innerRadius * Math.sin(angle);
+			const color = getServerColor(serverId);
+
+			// Server shell/ring
+			const innerCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+			innerCircle.setAttribute('cx', x.toString());
+			innerCircle.setAttribute('cy', y.toString());
+			innerCircle.setAttribute('r', '13');
+			innerCircle.setAttribute('fill', '#050505');
+			innerCircle.setAttribute('stroke', color);
+			innerCircle.setAttribute('stroke-width', '2');
+			innerCircle.setAttribute('class', 'cursor-pointer hover:scale-110 transition-transform');
+
+			// Simple character representing the server index
+			const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+			text.setAttribute('x', x.toString());
+			text.setAttribute('y', (y + 3.5).toString());
+			text.setAttribute('fill', '#ffffff');
+			text.setAttribute('font-size', '10px');
+			text.setAttribute('font-family', 'var(--font-mono)');
+			text.setAttribute('font-weight', 'bold');
+			text.setAttribute('text-anchor', 'middle');
+			text.setAttribute('pointer-events', 'none');
+			text.textContent = serverId.replace('Server_', '');
+
+			dynamicGroup.appendChild(innerCircle);
+			dynamicGroup.appendChild(text);
+		});
+
+		// 3. Render active routed keys (draw clockwise arcs and destination lines)
+		routedKeys.forEach(k => {
+			const kAngle = (k.hash / 4294967295) * 2 * Math.PI - Math.PI / 2;
+			const kx = cx + outerRadius * Math.cos(kAngle);
+			const ky = cy + outerRadius * Math.sin(kAngle);
+
+			// Target node
+			const matchedNode = ring.ring[k.index];
+			if (!matchedNode) return;
+			const nAngle = (matchedNode.hash / 4294967295) * 2 * Math.PI - Math.PI / 2;
+			const nx = cx + outerRadius * Math.cos(nAngle);
+			const ny = cy + outerRadius * Math.sin(nAngle);
+			const color = getServerColor(k.serverId);
+
+			// Clockwise arc mapping path
+			// Calculate clockwise angular difference
+			let dTheta = nAngle - kAngle;
+			if (dTheta < 0) dTheta += 2 * Math.PI;
+
+			const largeArcFlag = dTheta > Math.PI ? 1 : 0;
+			const pathData = `M ${kx} ${ky} A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${nx} ${ny}`;
+
+			const arc = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+			arc.setAttribute('d', pathData);
+			arc.setAttribute('fill', 'none');
+			arc.setAttribute('stroke', color);
+			arc.setAttribute('stroke-width', '3');
+			arc.setAttribute('opacity', '0.8');
+			arc.setAttribute('class', 'animate-[dash_1s_ease-out_forwards]');
+
+			// Draw straight line to the physical hub server node
+			const serverIdx = activeServers.indexOf(k.serverId);
+			if (serverIdx !== -1) {
+				const sAngle = (serverIdx / activeServers.length) * 2 * Math.PI - Math.PI / 2;
+				const sx = cx + innerRadius * Math.cos(sAngle);
+				const sy = cy + innerRadius * Math.sin(sAngle);
+
+				const routeLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+				routeLine.setAttribute('x1', nx.toString());
+				routeLine.setAttribute('y1', ny.toString());
+				routeLine.setAttribute('x2', sx.toString());
+				routeLine.setAttribute('y2', sy.toString());
+				routeLine.setAttribute('stroke', color);
+				routeLine.setAttribute('stroke-width', '1.5');
+				routeLine.setAttribute('stroke-dasharray', '4,3');
+				routeLine.setAttribute('opacity', '0.6');
+				dynamicGroup.appendChild(routeLine);
+			}
+
+			// Key marker
+			const keyMarker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+			keyMarker.setAttribute('cx', kx.toString());
+			keyMarker.setAttribute('cy', ky.toString());
+			keyMarker.setAttribute('r', '5.5');
+			keyMarker.setAttribute('fill', '#ffffff');
+			keyMarker.setAttribute('stroke', color);
+			keyMarker.setAttribute('stroke-width', '2.5');
+			
+			// Glowing pulse ring
+			const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+			pulse.setAttribute('cx', kx.toString());
+			pulse.setAttribute('cy', ky.toString());
+			pulse.setAttribute('r', '12');
+			pulse.setAttribute('fill', 'none');
+			pulse.setAttribute('stroke', color);
+			pulse.setAttribute('stroke-width', '1');
+			pulse.setAttribute('opacity', '0.4');
+			pulse.innerHTML = `<animate attributeName="r" values="5.5;20" dur="1.2s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.7;0" dur="1.2s" repeatCount="indefinite" />`;
+
+			dynamicGroup.appendChild(arc);
+			dynamicGroup.appendChild(pulse);
+			dynamicGroup.appendChild(keyMarker);
+		});
+	}
+
+	// Page load Initialization
+	window.addEventListener('DOMContentLoaded', () => {
+		// 1. Setup default topology
+		ring.addServer('Server_A', 150);
+		ring.addServer('Server_B', 150);
+		ring.addServer('Server_C', 150);
+		ring.addServer('Server_D', 150);
+		ring.addServer('Server_E', 150);
+
+		logEvent('SYSTEM', 'Consistent Hash Ring initialized with 5 servers (150 virtual nodes each).');
+		
+		// Update initial UI state
+		updateUIState();
+
+		// Add Server Form Submit Handler
+		const addServerForm = document.getElementById('add-server-form');
+		addServerForm?.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const nameInput = document.getElementById('server-name-input') as HTMLInputElement;
+			const vnodesInput = document.getElementById('server-vnodes-input') as HTMLInputElement;
+			if (!nameInput || !vnodesInput) return;
+
+			const name = nameInput.value.trim();
+			const vnodes = parseInt(vnodesInput.value, 10);
+
+			if (ring.servers.has(name)) {
+				alert(`Server "${name}" is already in the topology.`);
+				return;
+			}
+
+			// Capture execution duration
+			const start = performance.now();
+			ring.addServer(name, vnodes);
+			const duration = (performance.now() - start) * 1000; // microseconds
+
+			logEvent('SYSTEM', `Added physical server <strong class="text-white">${name}</strong> with ${vnodes} virtual nodes in ${duration.toFixed(1)}µs.`);
+			
+			// Reset inputs
+			nameInput.value = '';
+			vnodesInput.value = '150';
+
+			updateUIState();
+		});
+
+		// Remove Server Form Submit Handler
+		const removeServerForm = document.getElementById('remove-server-form');
+		removeServerForm?.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const select = document.getElementById('remove-server-select') as HTMLSelectElement;
+			if (!select) return;
+
+			const name = select.value;
+			if (!name) {
+				alert('Please select a server to remove.');
+				return;
+			}
+
+			const start = performance.now();
+			ring.removeServer(name);
+			const duration = (performance.now() - start) * 1000;
+
+			// Clean up cached distribution counts for this server
+			delete keyDistribution[name];
+
+			logEvent('SYSTEM', `Removed physical server <strong class="text-rose-400">${name}</strong> in ${duration.toFixed(1)}µs.`);
+			updateUIState();
+		});
+
+		// Route Single Key Form Submit Handler
+		const routeKeyForm = document.getElementById('route-key-form');
+		routeKeyForm?.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const keyInput = document.getElementById('route-key-input') as HTMLInputElement;
+			if (!keyInput) return;
+
+			const key = keyInput.value.trim();
+			if (!key) return;
+
+			if (ring.ring.length === 0) {
+				alert('Ring is empty. Please add a server first.');
+				return;
+			}
+
+			const start = performance.now();
+			const result = ring.getServer(key);
+			const duration = (performance.now() - start) * 1000; // microseconds
+
+			// Track in distribution
+			keyDistribution[result.serverId] = (keyDistribution[result.serverId] || 0) + 1;
+			totalKeysSimulated += 1;
+
+			// Add to recent keys
+			routedKeys = [{
+				key,
+				hash: result.hash,
+				serverId: result.serverId,
+				nodeName: result.nodeName,
+				index: result.index,
+				timestamp: Date.now()
+			}];
+
+			logEvent('ROUTING', `Key <strong class="text-white">"${key}"</strong> hashed to <strong class="text-white">${result.hash}</strong> (0x${result.hash.toString(16)}) &rarr; Routed to <strong class="text-sky-300">${result.serverId}</strong> [Node: ${result.nodeName}] in ${duration.toFixed(1)}µs.`);
+			
+			keyInput.value = '';
+			updateUIState();
+		});
+
+		// Batch Simulate 10,000 Keys
+		const btnSimulate10k = document.getElementById('btn-simulate-10k');
+		btnSimulate10k?.addEventListener('click', () => {
+			if (ring.ring.length === 0) {
+				alert('Ring is empty. Please add a server first.');
+				return;
+			}
+
+			logEvent('SIMULATION', 'Distributing 10,000 random keys across active ring...');
+			
+			// Initialize distribution structure
+			const activeServers = Array.from(ring.servers);
+			keyDistribution = {};
+			activeServers.forEach(s => keyDistribution[s] = 0);
+			totalKeysSimulated = 10000;
+
+			const start = performance.now();
+			let lastResult: any = null;
+
+			// Route 10k random strings
+			for (let i = 0; i < 10000; i++) {
+				const key = `key_${Math.floor(Math.random() * 1000000)}`;
+				lastResult = ring.getServer(key);
+				keyDistribution[lastResult.serverId]++;
+			}
+			const duration = performance.now() - start;
+
+			// Render the last routed key on the SVG
+			if (lastResult) {
+				const randomKeyStr = `key_random`;
+				const finalResult = ring.getServer(randomKeyStr);
+				routedKeys = [{
+					key: randomKeyStr,
+					hash: finalResult.hash,
+					serverId: finalResult.serverId,
+					nodeName: finalResult.nodeName,
+					index: finalResult.index,
+					timestamp: Date.now()
+				}];
+			}
+
+			// Render log table
+			let countsStr = activeServers.map(s => `${s}: ${((keyDistribution[s]/10000)*100).toFixed(1)}%`).join(', ');
+			logEvent('SIMULATION', `Completed in ${duration.toFixed(1)}ms. Allocation distribution: { ${countsStr} }.`);
+			updateUIState();
+		});
+
+		// Statistical Proof Engine: Crash Simulation
+		const btnRunCrashSim = document.getElementById('btn-run-crash-sim');
+		btnRunCrashSim?.addEventListener('click', () => {
+			logEvent('SIMULATION', 'Running live 100,000 keys crash proof engine simulation...');
+
+			// 1. Create a pristine ring with 5 servers
+			const simRing = new ConsistentHashRing();
+			const simServers = ['Server_A', 'Server_B', 'Server_C', 'Server_D', 'Server_E'];
+			simServers.forEach(s => simRing.addServer(s, 150));
+
+			// 2. Generate 100,000 test keys
+			const testKeys: string[] = [];
+			for (let i = 0; i < 100000; i++) {
+				testKeys.push(`user_session_token_key_${i}`);
+			}
+
+			// 3. Route on 5 servers
+			const startA = performance.now();
+			const initialAssignments = new Array<string>(100000);
+			for (let i = 0; i < 100000; i++) {
+				initialAssignments[i] = simRing.getServer(testKeys[i]).serverId;
+			}
+			const durationA = performance.now() - startA;
+
+			// Log counts
+			const initialCounts: Record<string, number> = {};
+			simServers.forEach(s => initialCounts[s] = 0);
+			initialAssignments.forEach(s => initialCounts[s]++);
+
+			// 4. Remove Server_C
+			simRing.removeServer('Server_C');
+
+			// 5. Re-route on 4 servers
+			const startB = performance.now();
+			const finalAssignments = new Array<string>(100000);
+			for (let i = 0; i < 100000; i++) {
+				finalAssignments[i] = simRing.getServer(testKeys[i]).serverId;
+			}
+			const durationB = performance.now() - startB;
+
+			// 6. Compute keys reassigned
+			let consistentHashReassigned = 0;
+			for (let i = 0; i < 100000; i++) {
+				if (initialAssignments[i] !== finalAssignments[i]) {
+					consistentHashReassigned++;
+				}
+			}
+			const consistentHashPercentage = (consistentHashReassigned / 100000) * 100;
+
+			// 7. Modulo simulation
+			// Map key hashes
+			const naiveInitial = new Array<string>(100000);
+			const naiveFinal = new Array<string>(100000);
+			const naiveServers = [...simServers]; // ['A', 'B', 'C', 'D', 'E']
+
+			for (let i = 0; i < 100000; i++) {
+				const h = simRing.getServer(testKeys[i]).hash; // reuse same key FNV-1a hash
+				// Initial naive modulo (5 servers)
+				const idx5 = h % 5;
+				naiveInitial[i] = naiveServers[idx5];
+
+				// Final naive modulo (4 servers: remove Server_C, remaining index maps to 0->A, 1->B, 2->D, 3->E)
+				const idx4 = h % 4;
+				const remainingServers = ['Server_A', 'Server_B', 'Server_D', 'Server_E'];
+				naiveFinal[i] = remainingServers[idx4];
+			}
+
+			// Compute Naive Modulo reassigned
+			let naiveReassigned = 0;
+			for (let i = 0; i < 100000; i++) {
+				if (naiveInitial[i] !== naiveFinal[i]) {
+					naiveReassigned++;
+				}
+			}
+			const naivePercentage = (naiveReassigned / 100000) * 100;
+
+			// 8. Update Modal DOM
+			document.getElementById('sim-ring-reassigned')!.textContent = `${consistentHashReassigned.toLocaleString()} (${consistentHashPercentage.toFixed(1)}%)`;
+			document.getElementById('sim-naive-reassigned')!.textContent = `${naiveReassigned.toLocaleString()} (${naivePercentage.toFixed(1)}%)`;
+			
+			document.getElementById('sim-alert-message')!.innerHTML = `
+				Total keys reassigned on Ring: <strong>${consistentHashReassigned.toLocaleString()} (${consistentHashPercentage.toFixed(1)}%)</strong>.<br/>
+				Naive modulo hashing would have reassigned <strong>${naiveReassigned.toLocaleString()} (${naivePercentage.toFixed(1)}%)</strong> of all keys!
+			`;
+
+			// Show Modal
+			const modal = document.getElementById('crash-sim-modal');
+			modal?.classList.remove('hidden');
+
+			logEvent('SIMULATION', `CRASH SIMULATION REPORT GENERATED: Consistent Hashing reassigned only ${consistentHashPercentage.toFixed(1)}% keys vs Naive Modulo ${naivePercentage.toFixed(1)}%.`);
+		});
+
+		// Modal Close Listeners
+		const modal = document.getElementById('crash-sim-modal');
+		const closeBtn = document.getElementById('btn-close-modal');
+		const closeBtnBottom = document.getElementById('btn-close-modal-bottom');
+
+		const hideModal = () => modal?.classList.add('hidden');
+
+		closeBtn?.addEventListener('click', hideModal);
+		closeBtnBottom?.addEventListener('click', hideModal);
+		modal?.addEventListener('click', (e) => {
+			if (e.target === modal) hideModal();
+		});
+
+		// Clear Logs Button
+		const btnClearLogs = document.getElementById('btn-clear-logs');
+		btnClearLogs?.addEventListener('click', () => {
+			const consoleEl = document.getElementById('terminal-logs');
+			if (consoleEl) {
+				consoleEl.innerHTML = '';
+				logEvent('SYSTEM', 'Log output cleared.');
+			}
+		});
+	});
+</script>
+
+<style>
+	/* Subtle stroke animations for key routing path visual */
+	@keyframes dash {
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+</style>
