@@ -1,16 +1,23 @@
 /**
- * 32-bit FNV-1a hash function.
- * Fast, synchronous, and non-cryptographic. It distributes strings uniformly
- * across the 32-bit integer range [0, 2^32 - 1] (0x00000000 to 0xFFFFFFFF).
+ * 32-bit FNV-1a hash function followed by a MurmurHash3 32-bit finalizer (fmix32).
+ * This guarantees a strong avalanche effect, scrambling hashes thoroughly
+ * even for strings with very small differences (such as sequential virtual node names).
  */
-export function fnv1a(str: string): number {
+export function hashString(str: string): number {
   let hash = 2166136261;
   for (let i = 0; i < str.length; i++) {
     hash ^= str.charCodeAt(i);
     // Math.imul performs 32-bit integer multiplication, maintaining performance and correctness
     hash = Math.imul(hash, 16777619);
   }
-  // Convert to a 32-bit unsigned integer using the zero-fill right shift operator
+  
+  // MurmurHash3 32-bit finalizer (fmix32) to ensure the avalanche effect
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  hash ^= hash >>> 16;
+  
   return hash >>> 0;
 }
 
@@ -57,7 +64,7 @@ export class ConsistentHashRing {
     for (let i = 0; i < virtualNodes; i++) {
       // Unique name for each virtual node, e.g., "Server_A#42"
       const nodeName = `${serverId}#${i}`;
-      const hash = fnv1a(nodeName);
+      const hash = hashString(nodeName);
       newVirtualNodes.push({ hash, serverId, nodeName });
     }
 
@@ -100,7 +107,7 @@ export class ConsistentHashRing {
       throw new Error("Hash ring is empty. Cannot route key.");
     }
 
-    const keyHash = fnv1a(key);
+    const keyHash = hashString(key);
 
     // Custom Binary Search (upper_bound)
     // Find the first node whose hash is >= keyHash in O(log N) time.
@@ -142,7 +149,7 @@ export class ConsistentHashRing {
       throw new Error("Hash ring is empty. Cannot route key.");
     }
 
-    const keyHash = fnv1a(key);
+    const keyHash = hashString(key);
 
     let low = 0;
     let high = this.ring.length - 1;

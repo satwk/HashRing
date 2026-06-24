@@ -359,7 +359,7 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <script>
-	import { ConsistentHashRing, fnv1a } from '../lib/ConsistentHashRing';
+	import { ConsistentHashRing, hashString } from '../lib/ConsistentHashRing';
 
 	// Client-side state
 	const ring = new ConsistentHashRing();
@@ -933,7 +933,7 @@ import Layout from '../layouts/Layout.astro';
 			const naiveServers = [...simServers]; // ['A', 'B', 'C', 'D', 'E']
 
 			for (let i = 0; i < 100000; i++) {
-				const h = fnv1a(testKeys[i]); // Hashing the test keys directly
+				const h = hashString(testKeys[i]); // Hashing the test keys directly
 				// Initial naive modulo (5 servers)
 				const idx5 = h % 5;
 				naiveInitial[i] = naiveServers[idx5];
