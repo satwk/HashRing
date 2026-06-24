@@ -93,9 +93,9 @@ export class ConsistentHashRing {
    * Complexity: O(log N) where N is the ring size (strict binary search lookup).
    * 
    * @param key The request key to route.
-   * @returns An object containing the assigned server, the key's hash, and details of the matched virtual node.
+   * @returns The server ID string of the assigned server.
    */
-  public getServer(key: string): { serverId: string; hash: number; nodeName: string; index: number } {
+  public getServer(key: string): string {
     if (this.ring.length === 0) {
       throw new Error("Hash ring is empty. Cannot route key.");
     }
@@ -124,6 +124,37 @@ export class ConsistentHashRing {
         high = mid - 1;
       } else {
         // This node's hash is too small, search the right half.
+        low = mid + 1;
+      }
+    }
+
+    return this.ring[targetIndex].serverId;
+  }
+
+  /**
+   * Routes a key and returns complete metadata details (hash, index, nodeName) of the routing.
+   * Used for visualizer topology drawing.
+   * 
+   * Complexity: O(log N) where N is the ring size.
+   */
+  public getServerDetails(key: string): { serverId: string; hash: number; nodeName: string; index: number } {
+    if (this.ring.length === 0) {
+      throw new Error("Hash ring is empty. Cannot route key.");
+    }
+
+    const keyHash = fnv1a(key);
+
+    let low = 0;
+    let high = this.ring.length - 1;
+    let targetIndex = 0; 
+    
+    while (low <= high) {
+      const mid = (low + high) >>> 1;
+      
+      if (this.ring[mid].hash >= keyHash) {
+        targetIndex = mid;
+        high = mid - 1;
+      } else {
         low = mid + 1;
       }
     }

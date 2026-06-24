@@ -3,14 +3,14 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout>
-	<div class="min-h-screen flex flex-col bg-black text-white font-sans selection:bg-neutral-800 selection:text-white">
+	<div class="min-h-screen flex flex-col bg-canvas-bg text-text-primary font-sans selection:bg-border-highlight selection:text-text-primary">
 		
 		<!-- Sticky Top Header -->
-		<header class="sticky top-0 z-40 w-full border-b border-neutral-900 bg-black/80 backdrop-blur-md px-6 py-4 flex items-center justify-between">
+		<header class="sticky top-0 z-40 w-full border-b border-border-dark bg-canvas-bg/85 backdrop-blur-md px-6 py-4 flex items-center justify-between">
 			<div class="flex items-center gap-3">
 				<!-- Brand Mark: stark geometry -->
-				<div class="w-5 h-5 bg-white rotate-45 flex-shrink-0"></div>
-				<h1 class="text-sm font-semibold tracking-tight uppercase">Consistent Hashing Ring Dashboard.</h1>
+				<div class="w-5 h-5 bg-text-primary rotate-45 flex-shrink-0"></div>
+				<h1 class="text-sm font-semibold tracking-tight uppercase font-mono">HashRing.</h1>
 			</div>
 			
 			<div class="flex items-center gap-4">
@@ -19,8 +19,18 @@ import Layout from '../layouts/Layout.astro';
 						<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
 						<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
 					</span>
-					<span class="font-mono text-[10px] text-neutral-400 uppercase tracking-widest">Simulator Online</span>
+					<span class="font-mono text-[10px] text-text-secondary uppercase tracking-widest">Simulator Online</span>
 				</div>
+				
+				<!-- Theme Toggle Button -->
+				<button 
+					id="btn-theme-toggle" 
+					class="flex items-center gap-1.5 px-2.5 py-1 border border-border-dark hover:border-border-highlight rounded bg-canvas-card hover:bg-canvas-inset text-[10px] font-mono text-text-secondary hover:text-text-primary transition-colors cursor-pointer select-none"
+					title="Toggle Light/Dark Theme"
+				>
+					<span id="theme-toggle-icon">☀</span>
+					<span id="theme-toggle-text">LIGHT</span>
+				</button>
 			</div>
 		</header>
 
@@ -35,26 +45,26 @@ import Layout from '../layouts/Layout.astro';
 					
 					<!-- Panel 1: Topology Controls -->
 					<div class="glow-card p-5">
-						<div class="flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
-							<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">Topology Controls</h2>
-							<span class="text-[10px] font-mono text-neutral-600">S * V Nodes</span>
+						<div class="flex items-center justify-between border-b border-border-dark pb-3 mb-4">
+							<h2 class="text-xs font-mono uppercase tracking-widest text-text-secondary">Topology Controls</h2>
+							<span class="text-[10px] font-mono text-text-muted">S * V Nodes</span>
 						</div>
 						
 						<!-- Add Server Form -->
-						<form id="add-server-form" class="space-y-4 mb-5 pb-5 border-b border-neutral-900">
+						<form id="add-server-form" class="space-y-4 mb-5 pb-5 border-b border-border-dark">
 							<div class="grid grid-cols-2 gap-3">
 								<div>
-									<label for="server-name-input" class="block text-[10px] font-mono uppercase text-neutral-500 mb-1">Server ID</label>
+									<label for="server-name-input" class="block text-[10px] font-mono uppercase text-text-secondary mb-1">Server ID</label>
 									<input 
 										type="text" 
 										id="server-name-input" 
 										placeholder="e.g. Server_F" 
 										required 
-										class="w-full bg-neutral-950 border border-neutral-900 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-neutral-700 placeholder:text-neutral-700"
+										class="w-full bg-canvas-inset border border-border-dark rounded px-3 py-2 text-sm font-mono text-text-primary focus:outline-none focus:border-border-highlight placeholder:text-text-muted"
 									/>
 								</div>
 								<div>
-									<label for="server-vnodes-input" class="block text-[10px] font-mono uppercase text-neutral-500 mb-1">Virtual Nodes (V)</label>
+									<label for="server-vnodes-input" class="block text-[10px] font-mono uppercase text-text-secondary mb-1">Virtual Nodes (V)</label>
 									<input 
 										type="number" 
 										id="server-vnodes-input" 
@@ -62,13 +72,13 @@ import Layout from '../layouts/Layout.astro';
 										min="5" 
 										max="500" 
 										required 
-										class="w-full bg-neutral-950 border border-neutral-900 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-neutral-700"
+										class="w-full bg-canvas-inset border border-border-dark rounded px-3 py-2 text-sm font-mono text-text-primary focus:outline-none focus:border-border-highlight"
 									/>
 								</div>
 							</div>
 							<button 
 								type="submit" 
-								class="w-full bg-white text-black hover:bg-neutral-200 transition-colors font-semibold text-xs py-2 px-4 rounded font-mono uppercase"
+								class="w-full bg-text-primary text-canvas-bg hover:opacity-90 transition-opacity font-semibold text-xs py-2 px-4 rounded font-mono uppercase cursor-pointer"
 							>
 								Add Server
 							</button>
@@ -77,18 +87,18 @@ import Layout from '../layouts/Layout.astro';
 						<!-- Remove Server Form -->
 						<form id="remove-server-form" class="space-y-4">
 							<div>
-								<label for="remove-server-select" class="block text-[10px] font-mono uppercase text-neutral-500 mb-1">Select Server to Remove</label>
+								<label for="remove-server-select" class="block text-[10px] font-mono uppercase text-text-secondary mb-1">Select Server to Remove</label>
 								<select 
 									id="remove-server-select" 
 									required 
-									class="w-full bg-neutral-950 border border-neutral-900 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-neutral-700"
+									class="w-full bg-canvas-inset border border-border-dark rounded px-3 py-2 text-sm font-mono text-text-primary focus:outline-none focus:border-border-highlight"
 								>
 									<option value="" disabled selected>Select a server...</option>
 								</select>
 							</div>
 							<button 
 								type="submit" 
-								class="w-full border border-red-950 hover:bg-red-950/20 text-red-500 transition-colors font-semibold text-xs py-2 px-4 rounded font-mono uppercase"
+								class="w-full border border-red-950/60 hover:bg-red-950/15 text-red-500 transition-colors font-semibold text-xs py-2 px-4 rounded font-mono uppercase cursor-pointer"
 							>
 								Remove Server
 							</button>
@@ -97,26 +107,26 @@ import Layout from '../layouts/Layout.astro';
 
 					<!-- Panel 2: Simulator Actions -->
 					<div class="glow-card p-5">
-						<div class="flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
-							<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">Request Simulator</h2>
-							<span class="text-[10px] font-mono text-neutral-600">Simulate Keys</span>
+						<div class="flex items-center justify-between border-b border-border-dark pb-3 mb-4">
+							<h2 class="text-xs font-mono uppercase tracking-widest text-text-secondary">Request Simulator</h2>
+							<span class="text-[10px] font-mono text-text-muted">Simulate Keys</span>
 						</div>
 						
 						<!-- Route Single Key Form -->
-						<form id="route-key-form" class="space-y-4 mb-4 pb-4 border-b border-neutral-900">
+						<form id="route-key-form" class="space-y-4 mb-4 pb-4 border-b border-border-dark">
 							<div>
-								<label for="route-key-input" class="block text-[10px] font-mono uppercase text-neutral-500 mb-1">Route Custom Key</label>
+								<label for="route-key-input" class="block text-[10px] font-mono uppercase text-text-secondary mb-1">Route Custom Key</label>
 								<div class="flex gap-2">
 									<input 
 										type="text" 
 										id="route-key-input" 
 										placeholder="e.g. user_session_99" 
 										required 
-										class="flex-1 bg-neutral-950 border border-neutral-900 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-neutral-700 placeholder:text-neutral-700"
+										class="flex-1 bg-canvas-inset border border-border-dark rounded px-3 py-2 text-sm font-mono text-text-primary focus:outline-none focus:border-border-highlight placeholder:text-text-muted"
 									/>
 									<button 
 										type="submit" 
-										class="bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white font-mono text-xs px-4 rounded uppercase transition-colors"
+										class="bg-canvas-card hover:bg-canvas-inset border border-border-dark text-text-primary font-mono text-xs px-4 rounded uppercase transition-colors cursor-pointer"
 									>
 										Route
 									</button>
@@ -128,13 +138,13 @@ import Layout from '../layouts/Layout.astro';
 						<div class="grid grid-cols-2 gap-3">
 							<button 
 								id="btn-simulate-10k" 
-								class="border border-neutral-900 hover:border-neutral-800 bg-neutral-950 hover:bg-neutral-900 text-neutral-300 font-semibold text-xs py-2.5 px-3 rounded font-mono uppercase transition-colors"
+								class="border border-border-dark hover:border-border-highlight bg-canvas-card hover:bg-canvas-inset text-text-secondary hover:text-text-primary font-semibold text-xs py-2.5 px-3 rounded font-mono uppercase transition-colors cursor-pointer"
 							>
 								Route 10,000 Keys
 							</button>
 							<button 
 								id="btn-run-crash-sim" 
-								class="bg-emerald-950/20 hover:bg-emerald-950/40 text-emerald-400 border border-emerald-900/50 hover:border-emerald-800 font-semibold text-xs py-2.5 px-3 rounded font-mono uppercase transition-colors"
+								class="bg-emerald-950/10 dark:bg-emerald-950/20 hover:bg-emerald-950/20 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-900/30 dark:border-emerald-900/50 hover:border-emerald-800 font-semibold text-xs py-2.5 px-3 rounded font-mono uppercase transition-colors cursor-pointer"
 							>
 								Crash Simulation
 							</button>
@@ -143,24 +153,24 @@ import Layout from '../layouts/Layout.astro';
 
 					<!-- Panel 3: Live Statistics & Server Table -->
 					<div class="glow-card p-5">
-						<div class="flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
-							<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">System Metrics & Load</h2>
-							<span class="text-[10px] font-mono text-neutral-600">Distribution Summary</span>
+						<div class="flex items-center justify-between border-b border-border-dark pb-3 mb-4">
+							<h2 class="text-xs font-mono uppercase tracking-widest text-text-secondary">System Metrics & Load</h2>
+							<span class="text-[10px] font-mono text-text-muted">Distribution Summary</span>
 						</div>
 						
 						<!-- System statistics highlights -->
 						<div class="grid grid-cols-3 gap-2 mb-5">
-							<div class="bg-neutral-950 border border-neutral-900 p-3 rounded">
-								<span class="block text-[8px] font-mono uppercase text-neutral-500">Servers</span>
-								<span id="metric-servers" class="text-lg font-mono font-semibold text-white">5</span>
+							<div class="bg-canvas-inset border border-border-dark p-3 rounded">
+								<span class="block text-[8px] font-mono uppercase text-text-secondary">Servers</span>
+								<span id="metric-servers" class="text-lg font-mono font-semibold text-text-primary">5</span>
 							</div>
-							<div class="bg-neutral-950 border border-neutral-900 p-3 rounded">
-								<span class="block text-[8px] font-mono uppercase text-neutral-500">Total V-Nodes</span>
-								<span id="metric-vnodes" class="text-lg font-mono font-semibold text-white">750</span>
+							<div class="bg-canvas-inset border border-border-dark p-3 rounded">
+								<span class="block text-[8px] font-mono uppercase text-text-secondary">Total V-Nodes</span>
+								<span id="metric-vnodes" class="text-lg font-mono font-semibold text-text-primary">750</span>
 							</div>
-							<div class="bg-neutral-950 border border-neutral-900 p-3 rounded">
-								<span class="block text-[8px] font-mono uppercase text-neutral-500">Load StdDev (σ)</span>
-								<span id="metric-stddev" class="text-lg font-mono font-semibold text-neutral-400">-</span>
+							<div class="bg-canvas-inset border border-border-dark p-3 rounded">
+								<span class="block text-[8px] font-mono uppercase text-text-secondary">Load StdDev (σ)</span>
+								<span id="metric-stddev" class="text-lg font-mono font-semibold text-text-secondary">-</span>
 							</div>
 						</div>
 
@@ -168,14 +178,14 @@ import Layout from '../layouts/Layout.astro';
 						<div class="overflow-x-auto">
 							<table class="w-full text-left font-mono text-xs">
 								<thead>
-									<tr class="border-b border-neutral-900 text-neutral-500">
+									<tr class="border-b border-border-dark text-text-muted">
 										<th class="pb-2 font-medium">Server</th>
 										<th class="pb-2 text-right font-medium">V-Nodes</th>
 										<th class="pb-2 text-right font-medium">Keys</th>
 										<th class="pb-2 text-right font-medium">Load %</th>
 									</tr>
 								</thead>
-								<tbody id="server-table-body" class="divide-y divide-neutral-900">
+								<tbody id="server-table-body" class="divide-y divide-border-dark">
 									<!-- Dynamic Rows -->
 								</tbody>
 							</table>
@@ -189,19 +199,19 @@ import Layout from '../layouts/Layout.astro';
 					
 					<!-- Circular Hash Space Ring Panel -->
 					<div class="glow-card p-5 flex flex-col items-center">
-						<div class="w-full flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
-							<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">Hash Space Topology (0x00000000 - 0xFFFFFFFF)</h2>
-							<span id="ring-info-nodes" class="text-[10px] font-mono text-neutral-600">0 virtual nodes</span>
+						<div class="w-full flex items-center justify-between border-b border-border-dark pb-3 mb-4">
+							<h2 class="text-xs font-mono uppercase tracking-widest text-text-secondary">Hash Space Topology (0x00000000 - 0xFFFFFFFF)</h2>
+							<span id="ring-info-nodes" class="text-[10px] font-mono text-text-muted font-semibold">0 virtual nodes</span>
 						</div>
 						
 						<!-- SVG Ring Visualizer -->
-						<div class="relative w-full max-w-[480px] aspect-square flex items-center justify-center py-2 bg-neutral-950/30 rounded border border-neutral-900/50">
+						<div class="relative w-full max-w-[480px] aspect-square flex items-center justify-center py-2 bg-canvas-inset/50 rounded border border-border-dark/60">
 							<svg id="hash-ring-svg" viewBox="0 0 500 500" class="w-full h-full max-w-[450px]">
 								<!-- Definitions for gradients or filters -->
 								<defs>
 									<radialGradient id="ring-glow" cx="50%" cy="50%" r="50%">
-										<stop offset="0%" stop-color="#ffffff" stop-opacity="0.05" />
-										<stop offset="100%" stop-color="#000000" stop-opacity="0" />
+										<stop offset="0%" stop-color="var(--text-primary)" stop-opacity="0.03" />
+										<stop offset="100%" stop-color="var(--canvas-bg)" stop-opacity="0" />
 									</radialGradient>
 								</defs>
 
@@ -209,15 +219,15 @@ import Layout from '../layouts/Layout.astro';
 								<circle cx="250" cy="250" r="180" fill="url(#ring-glow)" />
 
 								<!-- Clockwise direction helper arrow -->
-								<path d="M 250 45 A 205 205 0 0 1 370 100" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="3,3" />
-								<polygon points="368,95 376,102 365,104" fill="#333333" />
-								<text x="310" y="85" fill="#333333" font-size="8" font-family="var(--font-mono)" text-anchor="middle" font-weight="bold">CLOCKWISE ROUTING</text>
+								<path d="M 250 45 A 205 205 0 0 1 370 100" fill="none" class="stroke-border-dark" stroke-width="1.5" stroke-dasharray="3,3" />
+								<polygon points="368,95 376,102 365,104" class="fill-border-highlight" />
+								<text x="310" y="85" class="fill-text-muted font-mono font-bold" font-size="8" text-anchor="middle">CLOCKWISE ROUTING</text>
 
 								<!-- Outer Hash ring boundary -->
-								<circle cx="250" cy="250" r="180" fill="none" stroke="#171717" stroke-width="2" />
+								<circle cx="250" cy="250" r="180" fill="none" class="stroke-border-dark" stroke-width="2" />
 								
 								<!-- Concentric inner server ring -->
-								<circle cx="250" cy="250" r="85" fill="none" stroke="#171717" stroke-dasharray="2,4" stroke-width="1" />
+								<circle cx="250" cy="250" r="85" fill="none" class="stroke-border-dark" stroke-dasharray="2,4" stroke-width="1" />
 
 								<!-- Dynamic groups -->
 								<g id="svg-dynamic-elements">
@@ -225,26 +235,26 @@ import Layout from '../layouts/Layout.astro';
 								</g>
 
 								<!-- Static UI Text Indicators inside ring -->
-								<text x="250" y="240" fill="#333" font-size="9" font-family="var(--font-mono)" text-anchor="middle">HASH SPACE</text>
-								<text x="250" y="255" fill="#555" font-size="11" font-family="var(--font-mono)" text-anchor="middle" font-weight="bold">32-bit Ring</text>
-								<text x="250" y="270" fill="#333" font-size="9" font-family="var(--font-mono)" text-anchor="middle">0 - 4,294,967,295</text>
+								<text x="250" y="240" class="fill-text-muted font-mono" font-size="9" text-anchor="middle">HASH SPACE</text>
+								<text x="250" y="255" class="fill-text-primary font-mono font-bold" font-size="11" text-anchor="middle">32-bit Ring</text>
+								<text x="250" y="270" class="fill-text-muted font-mono" font-size="9" text-anchor="middle">0 - 4,294,967,295</text>
 							</svg>
 
 							<!-- Custom HTML tooltip placed above SVG elements -->
-							<div id="svg-tooltip" class="absolute hidden bg-neutral-900/95 border border-neutral-800 text-white text-[10px] font-mono p-2 rounded shadow-2xl pointer-events-none z-50"></div>
+							<div id="svg-tooltip" class="absolute hidden bg-canvas-card border border-border-dark text-text-primary text-[10px] font-mono p-2 rounded shadow-2xl pointer-events-none z-50"></div>
 						</div>
 					</div>
 
 					<!-- Bottom Panel: Console Log Emulator -->
 					<div class="glow-card p-5">
-						<div class="w-full flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
+						<div class="w-full flex items-center justify-between border-b border-border-dark pb-3 mb-4">
 							<div class="flex items-center gap-2">
-								<h2 class="text-xs font-mono uppercase tracking-widest text-neutral-400">System Log Emulator</h2>
+								<h2 class="text-xs font-mono uppercase tracking-widest text-text-secondary">System Log Emulator</h2>
 								<div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
 							</div>
 							<button 
 								id="btn-clear-logs" 
-								class="text-[10px] font-mono text-neutral-600 hover:text-neutral-400 uppercase tracking-wider transition-colors cursor-pointer"
+								class="text-[10px] font-mono text-text-muted hover:text-text-secondary uppercase tracking-wider transition-colors cursor-pointer"
 							>
 								Clear Output
 							</button>
@@ -253,7 +263,7 @@ import Layout from '../layouts/Layout.astro';
 						<!-- Log list viewport -->
 						<div 
 							id="terminal-logs" 
-							class="w-full bg-black border border-neutral-900/50 rounded p-3 font-mono text-[11px] h-[220px] overflow-y-auto terminal-scroll text-neutral-300 space-y-1"
+							class="w-full bg-canvas-inset border border-border-dark/65 rounded p-3 font-mono text-[11px] h-[220px] overflow-y-auto terminal-scroll text-text-primary space-y-1"
 						>
 							<!-- Filled dynamically -->
 						</div>
@@ -265,18 +275,18 @@ import Layout from '../layouts/Layout.astro';
 		</main>
 
 		<!-- Statistical Proof Engine (Crash Simulation Results Dialog) -->
-		<div id="crash-sim-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm transition-all duration-300">
-			<div class="glow-card w-full max-w-2xl bg-neutral-950 p-6 flex flex-col gap-6 relative shadow-2xl">
+		<div id="crash-sim-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/75 dark:bg-black/85 backdrop-blur-sm transition-all duration-300">
+			<div class="glow-card w-full max-w-2xl bg-canvas-card p-6 flex flex-col gap-6 relative shadow-2xl">
 				
 				<!-- Modal Title -->
-				<div class="flex items-center justify-between border-b border-neutral-900 pb-4">
+				<div class="flex items-center justify-between border-b border-border-dark pb-4">
 					<div class="flex items-center gap-3">
 						<div class="w-4 h-4 bg-emerald-400 rotate-45"></div>
-						<h3 class="text-sm font-semibold tracking-tight uppercase">Statistical Proof Engine Results</h3>
+						<h3 class="text-sm font-semibold tracking-tight uppercase font-mono">Statistical Proof Engine Results</h3>
 					</div>
 					<button 
 						id="btn-close-modal" 
-						class="text-neutral-500 hover:text-white transition-colors font-mono text-xs cursor-pointer"
+						class="text-text-secondary hover:text-text-primary transition-colors font-mono text-xs cursor-pointer"
 					>
 						[CLOSE]
 					</button>
@@ -284,43 +294,43 @@ import Layout from '../layouts/Layout.astro';
 
 				<!-- Simulation Stats and Explainer -->
 				<div class="space-y-4">
-					<p class="text-xs text-neutral-400 leading-relaxed">
-						We simulated routing <strong class="text-white font-mono">100,000 requests</strong> across a cluster of 5 servers. Then, we simulated a nodes crash event by completely removing <strong class="text-rose-400 font-mono">Server_C</strong> from the ring and re-routing the exact same 100,000 keys.
+					<p class="text-xs text-text-secondary leading-relaxed">
+						We simulated routing <strong class="text-text-primary font-mono">100,000 requests</strong> across a cluster of 5 servers. Then, we simulated a nodes crash event by completely removing <strong class="text-rose-500 font-mono">Server_C</strong> from the ring and re-routing the exact same 100,000 keys.
 					</p>
 
 					<!-- Stat Cards Grid -->
 					<div class="grid grid-cols-2 gap-4">
 						<!-- Consistent Hashing Block -->
-						<div class="bg-emerald-950/10 border border-emerald-900/40 rounded p-4 flex flex-col gap-2">
+						<div class="bg-emerald-950/5 dark:bg-emerald-950/10 border border-emerald-900/30 dark:border-emerald-900/40 rounded p-4 flex flex-col gap-2">
 							<span class="text-[9px] font-mono uppercase text-emerald-500 tracking-wider">Consistent Hashing Ring</span>
 							<div>
-								<span id="sim-ring-reassigned" class="text-2xl font-mono font-bold text-white">-</span>
-								<span class="text-xs text-neutral-400 font-mono"> keys reassigned</span>
+								<span id="sim-ring-reassigned" class="text-2xl font-mono font-bold text-text-primary">-</span>
+								<span class="text-xs text-text-secondary font-mono"> keys reassigned</span>
 							</div>
-							<p class="text-[10px] text-emerald-600/80 leading-snug">
+							<p class="text-[10px] text-emerald-600 dark:text-emerald-500/80 leading-snug">
 								Only the keys previously mapped to the crashed Server_C were impacted. All other keys remained routed to their existing servers.
 							</p>
 						</div>
 
 						<!-- Naive Modulo Hashing Block -->
-						<div class="bg-rose-950/10 border border-rose-900/40 rounded p-4 flex flex-col gap-2">
+						<div class="bg-rose-950/5 dark:bg-rose-950/10 border border-rose-900/30 dark:border-rose-900/40 rounded p-4 flex flex-col gap-2">
 							<span class="text-[9px] font-mono uppercase text-rose-500 tracking-wider">Naive Modulo Hashing (hash % N)</span>
 							<div>
-								<span id="sim-naive-reassigned" class="text-2xl font-mono font-bold text-white">-</span>
-								<span class="text-xs text-neutral-400 font-mono"> keys reassigned</span>
+								<span id="sim-naive-reassigned" class="text-2xl font-mono font-bold text-text-primary">-</span>
+								<span class="text-xs text-text-secondary font-mono"> keys reassigned</span>
 							</div>
-							<p class="text-[10px] text-rose-600/80 leading-snug">
+							<p class="text-[10px] text-rose-600 dark:text-rose-500/80 leading-snug">
 								Due to the change in the modulus divisor (N going from 5 to 4), almost the entire key space mapped to completely different servers, triggering a severe cache storm.
 							</p>
 						</div>
 					</div>
 
 					<!-- Visual Alert Banner -->
-					<div class="bg-amber-950/10 border border-amber-900/50 rounded p-4 flex items-start gap-3">
+					<div class="bg-amber-950/5 dark:bg-amber-950/10 border border-amber-900/30 dark:border-amber-900/50 rounded p-4 flex items-start gap-3">
 						<span class="text-xl">⚠️</span>
 						<div class="space-y-1">
-							<span class="block text-[10px] font-bold font-mono text-amber-500 uppercase">Cache Protection Alert</span>
-							<p id="sim-alert-message" class="text-[11px] text-neutral-300 leading-normal font-mono">
+							<span class="block text-[10px] font-bold font-mono text-amber-600 dark:text-amber-500 uppercase">Cache Protection Alert</span>
+							<p id="sim-alert-message" class="text-[11px] text-text-primary leading-normal font-mono">
 								Total keys reassigned: - (approx 20%). Naive modulo hashing would have reassigned approx 80%.
 							</p>
 						</div>
@@ -328,10 +338,10 @@ import Layout from '../layouts/Layout.astro';
 				</div>
 
 				<!-- Modal Action -->
-				<div class="flex justify-end pt-2 border-t border-neutral-900">
+				<div class="flex justify-end pt-2 border-t border-border-dark">
 					<button 
 						id="btn-close-modal-bottom" 
-						class="bg-white text-black hover:bg-neutral-200 transition-colors font-mono font-bold text-xs py-2 px-5 rounded uppercase cursor-pointer"
+						class="bg-text-primary text-canvas-bg hover:opacity-90 transition-opacity font-mono font-bold text-xs py-2 px-5 rounded uppercase cursor-pointer"
 					>
 						Close Report
 					</button>
@@ -340,7 +350,7 @@ import Layout from '../layouts/Layout.astro';
 		</div>
 
 		<!-- Subtle Footer -->
-		<footer class="mt-auto border-t border-neutral-900 py-6 px-6 flex items-center justify-between text-neutral-600 text-[10px] font-mono">
+		<footer class="mt-auto border-t border-border-dark py-6 px-6 flex items-center justify-between text-text-muted text-[10px] font-mono">
 			<span>ANTIGRAVITY LOAD BALANCER LABS</span>
 			<span>O(log N) ROUTING COMPLETED</span>
 		</footer>
@@ -349,7 +359,7 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <script>
-	import { ConsistentHashRing } from '../lib/ConsistentHashRing';
+	import { ConsistentHashRing, fnv1a } from '../lib/ConsistentHashRing';
 
 	// Client-side state
 	const ring = new ConsistentHashRing();
@@ -407,11 +417,11 @@ import Layout from '../layouts/Layout.astro';
 		}
 
 		const logLine = document.createElement('div');
-		logLine.className = 'py-0.5 flex items-start gap-2 border-b border-neutral-950 font-mono text-[11px] leading-snug';
+		logLine.className = 'py-0.5 flex items-start gap-2 border-b border-canvas-bg font-mono text-[11px] leading-snug';
 		logLine.innerHTML = `
-			<span class="text-neutral-700 select-none">[${time}]</span>
+			<span class="text-text-muted select-none">[${time}]</span>
 			<span class="${badgeClass} font-semibold select-none flex-shrink-0">[${type}]</span>
-			<span class="text-neutral-300 break-all">${message}</span>
+			<span class="text-text-primary break-all">${message}</span>
 		`;
 
 		consoleEl.appendChild(logLine);
@@ -486,7 +496,7 @@ import Layout from '../layouts/Layout.astro';
 		if (activeServers.length === 0) {
 			tbody.innerHTML = `
 				<tr>
-					<td colspan="4" class="py-4 text-center text-neutral-600 italic">No servers in the ring topology.</td>
+					<td colspan="4" class="py-4 text-center text-text-muted italic">No servers in the ring topology.</td>
 				</tr>
 			`;
 			return;
@@ -499,15 +509,15 @@ import Layout from '../layouts/Layout.astro';
 			const color = getServerColor(serverId);
 
 			const tr = document.createElement('tr');
-			tr.className = 'hover:bg-neutral-950 border-b border-neutral-900';
+			tr.className = 'hover:bg-canvas-inset border-b border-border-dark';
 			tr.innerHTML = `
 				<td class="py-2.5 flex items-center gap-2">
 					<span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${color}"></span>
-					<span class="text-white font-semibold">${serverId}</span>
+					<span class="text-text-primary font-semibold">${serverId}</span>
 				</td>
-				<td class="py-2.5 text-right text-neutral-400 font-mono">${vnodes}</td>
-				<td class="py-2.5 text-right text-neutral-400 font-mono">${keysCount.toLocaleString()}</td>
-				<td class="py-2.5 text-right text-white font-mono font-semibold">${percentage}%</td>
+				<td class="py-2.5 text-right text-text-secondary font-mono">${vnodes}</td>
+				<td class="py-2.5 text-right text-text-secondary font-mono">${keysCount.toLocaleString()}</td>
+				<td class="py-2.5 text-right text-text-primary font-mono font-semibold">${percentage}%</td>
 			`;
 			tbody.appendChild(tr);
 		});
@@ -551,9 +561,9 @@ import Layout from '../layouts/Layout.astro';
 				if (tooltip) {
 					tooltip.classList.remove('hidden');
 					tooltip.innerHTML = `
-						<div class="font-bold text-white">${node.nodeName}</div>
-						<div class="text-neutral-400 mt-1">Hash: ${node.hash}</div>
-						<div class="text-neutral-400">HEX: 0x${node.hash.toString(16).toUpperCase()}</div>
+						<div class="font-bold text-text-primary">${node.nodeName}</div>
+						<div class="text-text-secondary mt-1">Hash: ${node.hash}</div>
+						<div class="text-text-secondary">HEX: 0x${node.hash.toString(16).toUpperCase()}</div>
 					`;
 					// Position absolute coordinates
 					const rect = svg.getBoundingClientRect();
@@ -579,21 +589,21 @@ import Layout from '../layouts/Layout.astro';
 			const y = cy + innerRadius * Math.sin(angle);
 			const color = getServerColor(serverId);
 
-			// Server shell/ring
+			// Server shell/ring - hollow fill with canvas-bg
 			const innerCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
 			innerCircle.setAttribute('cx', x.toString());
 			innerCircle.setAttribute('cy', y.toString());
 			innerCircle.setAttribute('r', '13');
-			innerCircle.setAttribute('fill', '#050505');
+			innerCircle.setAttribute('fill', 'var(--canvas-bg)');
 			innerCircle.setAttribute('stroke', color);
-			innerCircle.setAttribute('stroke-width', '2');
+			innerCircle.setAttribute('stroke-width', '2.5');
 			innerCircle.setAttribute('class', 'cursor-pointer hover:scale-110 transition-transform');
 
 			// Simple character representing the server index
 			const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
 			text.setAttribute('x', x.toString());
 			text.setAttribute('y', (y + 3.5).toString());
-			text.setAttribute('fill', '#ffffff');
+			text.setAttribute('fill', 'var(--text-primary)');
 			text.setAttribute('font-size', '10px');
 			text.setAttribute('font-family', 'var(--font-mono)');
 			text.setAttribute('font-weight', 'bold');
@@ -659,7 +669,7 @@ import Layout from '../layouts/Layout.astro';
 			keyMarker.setAttribute('cx', kx.toString());
 			keyMarker.setAttribute('cy', ky.toString());
 			keyMarker.setAttribute('r', '5.5');
-			keyMarker.setAttribute('fill', '#ffffff');
+			keyMarker.setAttribute('fill', 'var(--canvas-bg)');
 			keyMarker.setAttribute('stroke', color);
 			keyMarker.setAttribute('stroke-width', '2.5');
 			
@@ -682,6 +692,39 @@ import Layout from '../layouts/Layout.astro';
 
 	// Page load Initialization
 	window.addEventListener('DOMContentLoaded', () => {
+		
+		// Theme Switcher Toggle Hook
+		const themeToggleBtn = document.getElementById('btn-theme-toggle');
+		const themeIcon = document.getElementById('theme-toggle-icon');
+		const themeText = document.getElementById('theme-toggle-text');
+
+		// Check saved theme or default to dark
+		let isLight = localStorage.getItem('theme') === 'light';
+
+		function applyTheme() {
+			if (isLight) {
+				document.documentElement.classList.add('light-mode');
+				if (themeIcon) themeIcon.textContent = '☾';
+				if (themeText) themeText.textContent = 'DARK';
+				localStorage.setItem('theme', 'light');
+			} else {
+				document.documentElement.classList.remove('light-mode');
+				if (themeIcon) themeIcon.textContent = '☀';
+				if (themeText) themeText.textContent = 'LIGHT';
+				localStorage.setItem('theme', 'dark');
+			}
+			// Redraw elements that might contain custom property variables
+			renderRing();
+		}
+
+		themeToggleBtn?.addEventListener('click', () => {
+			isLight = !isLight;
+			applyTheme();
+		});
+
+		// Apply theme immediately on load
+		applyTheme();
+
 		// 1. Setup default topology
 		ring.addServer('Server_A', 150);
 		ring.addServer('Server_B', 150);
@@ -715,7 +758,7 @@ import Layout from '../layouts/Layout.astro';
 			ring.addServer(name, vnodes);
 			const duration = (performance.now() - start) * 1000; // microseconds
 
-			logEvent('SYSTEM', `Added physical server <strong class="text-white">${name}</strong> with ${vnodes} virtual nodes in ${duration.toFixed(1)}µs.`);
+			logEvent('SYSTEM', `Added physical server <strong class="text-text-primary">${name}</strong> with ${vnodes} virtual nodes in ${duration.toFixed(1)}µs.`);
 			
 			// Reset inputs
 			nameInput.value = '';
@@ -744,7 +787,7 @@ import Layout from '../layouts/Layout.astro';
 			// Clean up cached distribution counts for this server
 			delete keyDistribution[name];
 
-			logEvent('SYSTEM', `Removed physical server <strong class="text-rose-400">${name}</strong> in ${duration.toFixed(1)}µs.`);
+			logEvent('SYSTEM', `Removed physical server <strong class="text-rose-500">${name}</strong> in ${duration.toFixed(1)}µs.`);
 			updateUIState();
 		});
 
@@ -764,7 +807,7 @@ import Layout from '../layouts/Layout.astro';
 			}
 
 			const start = performance.now();
-			const result = ring.getServer(key);
+			const result = ring.getServerDetails(key); // Modified to getServerDetails
 			const duration = (performance.now() - start) * 1000; // microseconds
 
 			// Track in distribution
@@ -781,7 +824,7 @@ import Layout from '../layouts/Layout.astro';
 				timestamp: Date.now()
 			}];
 
-			logEvent('ROUTING', `Key <strong class="text-white">"${key}"</strong> hashed to <strong class="text-white">${result.hash}</strong> (0x${result.hash.toString(16)}) &rarr; Routed to <strong class="text-sky-300">${result.serverId}</strong> [Node: ${result.nodeName}] in ${duration.toFixed(1)}µs.`);
+			logEvent('ROUTING', `Key <strong class="text-text-primary">"${key}"</strong> hashed to <strong class="text-text-primary">${result.hash}</strong> (0x${result.hash.toString(16)}) &rarr; Routed to <strong class="text-sky-500">${result.serverId}</strong> [Node: ${result.nodeName}] in ${duration.toFixed(1)}µs.`);
 			
 			keyInput.value = '';
 			updateUIState();
@@ -804,22 +847,22 @@ import Layout from '../layouts/Layout.astro';
 			totalKeysSimulated = 10000;
 
 			const start = performance.now();
-			let lastResult: any = null;
+			let lastResultKey: string | null = null;
 
 			// Route 10k random strings
 			for (let i = 0; i < 10000; i++) {
 				const key = `key_${Math.floor(Math.random() * 1000000)}`;
-				lastResult = ring.getServer(key);
-				keyDistribution[lastResult.serverId]++;
+				const serverId = ring.getServer(key); // Returns server ID string
+				keyDistribution[serverId]++;
+				lastResultKey = key;
 			}
 			const duration = performance.now() - start;
 
 			// Render the last routed key on the SVG
-			if (lastResult) {
-				const randomKeyStr = `key_random`;
-				const finalResult = ring.getServer(randomKeyStr);
+			if (lastResultKey) {
+				const finalResult = ring.getServerDetails(lastResultKey); // Resolve details for rendering
 				routedKeys = [{
-					key: randomKeyStr,
+					key: lastResultKey,
 					hash: finalResult.hash,
 					serverId: finalResult.serverId,
 					nodeName: finalResult.nodeName,
@@ -854,7 +897,7 @@ import Layout from '../layouts/Layout.astro';
 			const startA = performance.now();
 			const initialAssignments = new Array<string>(100000);
 			for (let i = 0; i < 100000; i++) {
-				initialAssignments[i] = simRing.getServer(testKeys[i]).serverId;
+				initialAssignments[i] = simRing.getServer(testKeys[i]);
 			}
 			const durationA = performance.now() - startA;
 
@@ -870,7 +913,7 @@ import Layout from '../layouts/Layout.astro';
 			const startB = performance.now();
 			const finalAssignments = new Array<string>(100000);
 			for (let i = 0; i < 100000; i++) {
-				finalAssignments[i] = simRing.getServer(testKeys[i]).serverId;
+				finalAssignments[i] = simRing.getServer(testKeys[i]);
 			}
 			const durationB = performance.now() - startB;
 
@@ -890,7 +933,7 @@ import Layout from '../layouts/Layout.astro';
 			const naiveServers = [...simServers]; // ['A', 'B', 'C', 'D', 'E']
 
 			for (let i = 0; i < 100000; i++) {
-				const h = simRing.getServer(testKeys[i]).hash; // reuse same key FNV-1a hash
+				const h = fnv1a(testKeys[i]); // Hashing the test keys directly
 				// Initial naive modulo (5 servers)
 				const idx5 = h % 5;
 				naiveInitial[i] = naiveServers[idx5];

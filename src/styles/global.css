@@ -4,14 +4,14 @@
   --font-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", "SFMono-Regular", "Menlo", "Monaco", monospace;
   
-  --color-canvas-bg: #000000;
-  --color-canvas-card: #0a0a0a;
-  --color-canvas-inset: #111111;
-  --color-border-dark: #1f1f1f;
-  --color-border-highlight: #333333;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #888888;
-  --color-text-muted: #666666;
+  --color-canvas-bg: var(--canvas-bg);
+  --color-canvas-card: var(--canvas-card);
+  --color-canvas-inset: var(--canvas-inset);
+  --color-border-dark: var(--border-dark);
+  --color-border-highlight: var(--border-highlight);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
   
   --color-server-teal: #00dfd8;
   --color-server-violet: #7928ca;
@@ -19,6 +19,32 @@
   --color-server-amber: #f9cb28;
   --color-server-blue: #007cf0;
   --color-server-green: #29bc9b;
+}
+
+/* Default Theme Variables (Dark Mode by Default) */
+:root {
+  --canvas-bg: #000000;
+  --canvas-card: #0a0a0a;
+  --canvas-inset: #111111;
+  --border-dark: #1f1f1f;
+  --border-highlight: #333333;
+  --text-primary: #ffffff;
+  --text-secondary: #888888;
+  --text-muted: #666666;
+  --shadow-glow: 0px 1px 2px rgba(0, 0, 0, 0.4), inset 0px 1px 0px rgba(255, 255, 255, 0.03);
+}
+
+/* Light Theme Variables Override */
+.light-mode {
+  --canvas-bg: #fafafa;
+  --canvas-card: #ffffff;
+  --canvas-inset: #f5f5f5;
+  --border-dark: #ebebeb;
+  --border-highlight: #a1a1a1;
+  --text-primary: #171717;
+  --text-secondary: #4d4d4d;
+  --text-muted: #888888;
+  --shadow-glow: 0px 1px 3px rgba(0, 0, 0, 0.06), 0px 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 /* Base resets & styles */
@@ -37,7 +63,7 @@ body {
   background-color: var(--color-canvas-card);
   border: 1px solid var(--color-border-dark);
   border-radius: 8px;
-  box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.4), inset 0px 1px 0px rgba(255, 255, 255, 0.03);
+  box-shadow: var(--shadow-glow);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
