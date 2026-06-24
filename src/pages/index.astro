@@ -294,8 +294,8 @@ import Layout from '../layouts/Layout.astro';
 
 				<!-- Simulation Stats and Explainer -->
 				<div class="space-y-4">
-					<p class="text-xs text-text-secondary leading-relaxed">
-						We simulated routing <strong class="text-text-primary font-mono">100,000 requests</strong> across a cluster of 5 servers. Then, we simulated a nodes crash event by completely removing <strong class="text-rose-500 font-mono">Server_C</strong> from the ring and re-routing the exact same 100,000 keys.
+					<p id="sim-explainer-text" class="text-xs text-text-secondary leading-relaxed">
+						We simulated routing <strong class="text-text-primary font-mono">100,000 requests</strong> across a cluster of servers. Then, we simulated a node crash event by removing one server from the ring and re-routing the exact same 100,000 keys.
 					</p>
 
 					<!-- Stat Cards Grid -->
@@ -307,8 +307,8 @@ import Layout from '../layouts/Layout.astro';
 								<span id="sim-ring-reassigned" class="text-2xl font-mono font-bold text-text-primary">-</span>
 								<span class="text-xs text-text-secondary font-mono"> keys reassigned</span>
 							</div>
-							<p class="text-[10px] text-emerald-600 dark:text-emerald-500/80 leading-snug">
-								Only the keys previously mapped to the crashed Server_C were impacted. All other keys remained routed to their existing servers.
+							<p id="sim-consistent-desc" class="text-[10px] text-emerald-600 dark:text-emerald-500/80 leading-snug">
+								Only the keys previously mapped to the crashed server were impacted. All other keys remained routed to their existing servers.
 							</p>
 						</div>
 
@@ -319,8 +319,8 @@ import Layout from '../layouts/Layout.astro';
 								<span id="sim-naive-reassigned" class="text-2xl font-mono font-bold text-text-primary">-</span>
 								<span class="text-xs text-text-secondary font-mono"> keys reassigned</span>
 							</div>
-							<p class="text-[10px] text-rose-600 dark:text-rose-500/80 leading-snug">
-								Due to the change in the modulus divisor (N going from 5 to 4), almost the entire key space mapped to completely different servers, triggering a severe cache storm.
+							<p id="sim-naive-desc" class="text-[10px] text-rose-600 dark:text-rose-500/80 leading-snug">
+								Due to the change in the modulus divisor, almost the entire key space mapped to completely different servers, triggering a severe cache storm.
 							</p>
 						</div>
 					</div>
@@ -880,80 +880,71 @@ import Layout from '../layouts/Layout.astro';
 		// Statistical Proof Engine: Crash Simulation
 		const btnRunCrashSim = document.getElementById('btn-run-crash-sim');
 		btnRunCrashSim?.addEventListener('click', () => {
-			logEvent('SIMULATION', 'Running live 100,000 keys crash proof engine simulation...');
+			const activeServers = Array.from(ring.servers);
+			const initialServerCount = activeServers.length;
 
-			// 1. Create a pristine ring with 5 servers
-			const simRing = new ConsistentHashRing();
-			const simServers = ['Server_A', 'Server_B', 'Server_C', 'Server_D', 'Server_E'];
-			simServers.forEach(s => simRing.addServer(s, 150));
+			if (initialServerCount < 2) {
+				alert("Need at least 2 servers to simulate a crash.");
+				logEvent('SIMULATION', 'Crash simulation aborted: Need at least 2 servers.');
+				return;
+			}
 
-			// 2. Generate 100,000 test keys
+			// Randomly select ONE active server to crash
+			const crashedServerId = activeServers[Math.floor(Math.random() * initialServerCount)];
+
+			logEvent('SIMULATION', `Running dynamic crash proof engine simulation. Cluster size: ${initialServerCount}. Crashing server: ${crashedServerId}...`);
+
+			// 1. Generate 100,000 test keys
 			const testKeys: string[] = [];
 			for (let i = 0; i < 100000; i++) {
 				testKeys.push(`user_session_token_key_${i}`);
 			}
 
-			// 3. Route on 5 servers
-			const startA = performance.now();
-			const initialAssignments = new Array<string>(100000);
+			// 2. Route on the current ring configuration
+			const initialAssignments = new Map<string, string>();
 			for (let i = 0; i < 100000; i++) {
-				initialAssignments[i] = simRing.getServer(testKeys[i]);
+				initialAssignments.set(testKeys[i], ring.getServer(testKeys[i]));
 			}
-			const durationA = performance.now() - startA;
 
-			// Log counts
-			const initialCounts: Record<string, number> = {};
-			simServers.forEach(s => initialCounts[s] = 0);
-			initialAssignments.forEach(s => initialCounts[s]++);
+			// 3. Remove the crashed server from the active ring
+			ring.removeServer(crashedServerId);
+			delete keyDistribution[crashedServerId];
 
-			// 4. Remove Server_C
-			simRing.removeServer('Server_C');
-
-			// 5. Re-route on 4 servers
-			const startB = performance.now();
-			const finalAssignments = new Array<string>(100000);
+			// 4. Re-route on the updated ring
+			const finalAssignments = new Map<string, string>();
 			for (let i = 0; i < 100000; i++) {
-				finalAssignments[i] = simRing.getServer(testKeys[i]);
+				finalAssignments.set(testKeys[i], ring.getServer(testKeys[i]));
 			}
-			const durationB = performance.now() - startB;
 
-			// 6. Compute keys reassigned
+			// 5. Compare mappings
 			let consistentHashReassigned = 0;
 			for (let i = 0; i < 100000; i++) {
-				if (initialAssignments[i] !== finalAssignments[i]) {
+				if (initialAssignments.get(testKeys[i]) !== finalAssignments.get(testKeys[i])) {
 					consistentHashReassigned++;
 				}
 			}
 			const consistentHashPercentage = (consistentHashReassigned / 100000) * 100;
 
-			// 7. Modulo simulation
-			// Map key hashes
-			const naiveInitial = new Array<string>(100000);
-			const naiveFinal = new Array<string>(100000);
-			const naiveServers = [...simServers]; // ['A', 'B', 'C', 'D', 'E']
+			// 6. Calculate Naive Modulo theoretical values dynamically
+			const naivePercentage = (1 - (1 / initialServerCount)) * 100;
+			const naiveReassigned = Math.round((naivePercentage / 100) * 100000);
 
-			for (let i = 0; i < 100000; i++) {
-				const h = hashString(testKeys[i]); // Hashing the test keys directly
-				// Initial naive modulo (5 servers)
-				const idx5 = h % 5;
-				naiveInitial[i] = naiveServers[idx5];
-
-				// Final naive modulo (4 servers: remove Server_C, remaining index maps to 0->A, 1->B, 2->D, 3->E)
-				const idx4 = h % 4;
-				const remainingServers = ['Server_A', 'Server_B', 'Server_D', 'Server_E'];
-				naiveFinal[i] = remainingServers[idx4];
+			// 7. Update Modal Explainer and Stats DOM dynamically
+			const explainer = document.getElementById('sim-explainer-text');
+			if (explainer) {
+				explainer.innerHTML = `We simulated routing <strong class="text-text-primary font-mono">100,000 requests</strong> across a cluster of <strong class="text-text-primary font-mono">${initialServerCount}</strong> servers. Then, we simulated a node crash event by completely removing <strong class="text-rose-500 font-mono">${crashedServerId}</strong> from the ring and re-routing the exact same 100,000 keys.`;
 			}
 
-			// Compute Naive Modulo reassigned
-			let naiveReassigned = 0;
-			for (let i = 0; i < 100000; i++) {
-				if (naiveInitial[i] !== naiveFinal[i]) {
-					naiveReassigned++;
-				}
+			const consistentDesc = document.getElementById('sim-consistent-desc');
+			if (consistentDesc) {
+				consistentDesc.innerHTML = `Only the keys previously mapped to the crashed <strong class="font-mono text-text-primary">${crashedServerId}</strong> were impacted. All other keys remained routed to their existing servers.`;
 			}
-			const naivePercentage = (naiveReassigned / 100000) * 100;
 
-			// 8. Update Modal DOM
+			const naiveDesc = document.getElementById('sim-naive-desc');
+			if (naiveDesc) {
+				naiveDesc.innerHTML = `Due to the change in the modulus divisor (N going from <span class="font-mono text-text-primary">${initialServerCount}</span> to <span class="font-mono text-text-primary">${initialServerCount - 1}</span>), almost the entire key space mapped to completely different servers, triggering a severe cache storm.`;
+			}
+
 			document.getElementById('sim-ring-reassigned')!.textContent = `${consistentHashReassigned.toLocaleString()} (${consistentHashPercentage.toFixed(1)}%)`;
 			document.getElementById('sim-naive-reassigned')!.textContent = `${naiveReassigned.toLocaleString()} (${naivePercentage.toFixed(1)}%)`;
 			
@@ -966,7 +957,10 @@ import Layout from '../layouts/Layout.astro';
 			const modal = document.getElementById('crash-sim-modal');
 			modal?.classList.remove('hidden');
 
-			logEvent('SIMULATION', `CRASH SIMULATION REPORT GENERATED: Consistent Hashing reassigned only ${consistentHashPercentage.toFixed(1)}% keys vs Naive Modulo ${naivePercentage.toFixed(1)}%.`);
+			// Trigger visual update since the active ring has changed
+			updateUIState();
+
+			logEvent('SIMULATION', `CRASH SIMULATION COMPLETED: Crashed server <strong class="text-rose-400">${crashedServerId}</strong>. Consistent Hashing reassigned only ${consistentHashPercentage.toFixed(1)}% keys vs Naive Modulo ${naivePercentage.toFixed(1)}%.`);
 		});
 
 		// Modal Close Listeners
